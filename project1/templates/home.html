@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Card Shop</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body>
+
+    <h2>Available Cards</h2>
+
+    {% for card in cards %}
+    <div class="card">
+        <img src="{{ card.image.url }}" alt="{{ card.title }}" style="width:100%;">
+        <h3>{{ card.title }}</h3>
+        <p>{{ card.description }}</p>
+        <p><strong>Price:</strong> Rs {{ card.price }}</p>
+        <button onclick="openModal('{{ card.id }}', '{{ card.title }}')">Order Now</button>
+    </div>
+    {% endfor %}
+
+    <!-- ✅ Modal Form (only once, outside the loop) -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3 id="modal-title">Order Form</h3>
+            <form method="POST" action="{% url 'place_order' %}">
+                {% csrf_token %}
+                <input type="hidden" name="card_id" id="modal-card-id">
+
+                <label>Your Name:</label><br>
+                <input type="text" name="name" required><br><br>
+
+                <label>Phone Number:</label><br>
+                <input type="text" name="phone" required><br><br>
+
+                <button type="submit">Submit Order</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ✅ JavaScript (corrected) -->
+    <script>
+        function openModal(cardId, cardTitle) {
+            document.getElementById('orderModal').style.display = 'block';
+            document.getElementById('modal-card-id').value = cardId;
+            document.getElementById('modal-title').innerText = 'Order: ' + cardTitle;
+        }
+
+        function closeModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
+    </script>
+
+</body>
+
+</html>
